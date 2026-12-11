@@ -9,7 +9,7 @@
 coverage.*
 *.coverprofile
 
-# 依存の vendor（使う場合はコメントアウトを外さない）
+# go mod vendor で作る依存のコピー
 /vendor/
 
 # 環境変数・機密情報
