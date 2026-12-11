@@ -1,0 +1,24 @@
+# ビルド成果物
+/web-service-gin
+/bin/
+*.exe
+*.test
+*.out
+
+# テストのカバレッジ
+coverage.*
+*.coverprofile
+
+# 依存の vendor（使う場合はコメントアウトを外さない）
+/vendor/
+
+# 環境変数・機密情報
+.env
+.env.*
+!.env.example
+
+# エディタ・OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
