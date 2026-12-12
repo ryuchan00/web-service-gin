@@ -1,65 +1,24 @@
+// エントリーポイント。サーバーを起動するだけで、ルーティングは handler.go の NewRouter にある。
 package main
 
 import (
-	"net/http"
-
-	"github.com/gin-gonic/gin"
+	"log"
+	"os"
 )
 
-// album represents data about a record album.
-type album struct {
-	ID     string  `json:"id"`
-	Title  string  `json:"title"`
-	Artist string  `json:"artist"`
-	Price  float64 `json:"price"`
-}
-
-// albums slice to seed record album data.
-var albums = []album{
-	{ID: "1", Title: "Blue Train", Artist: "John Coltrane", Price: 56.99},
-	{ID: "2", Title: "Jeru", Artist: "Gerry Mulligan", Price: 17.99},
-	{ID: "3", Title: "Sarah Vaughan and Clifford Brown", Artist: "Sarah Vaughan", Price: 39.99},
-}
-
-// すべてのアルバム情報をjsonとして返す
-func getAlbums(c *gin.Context) {
-	c.IndentedJSON(http.StatusOK, albums)
-}
-// ルーティングを組み立てる。テストからも同じルーターを使えるように main から切り出している
-func setupRouter() *gin.Engine {
-	router := gin.Default()
-	router.GET("/albums", getAlbums)
-	router.POST("/albums", postAlbums)
-	router.GET("/albums/:id", getAlbumByID)
-	return router
-}
-
 func main() {
-	router := setupRouter()
-	router.Run("localhost:8080")
-}
+	store := NewStore(masterItems)
+	router := NewRouter(store)
 
-// POSTメソッドでアルバムの品々を追加する
-func postAlbums(c *gin.Context) {
-	var newAlbum album
-
-	// バリデーション
-	if err := c.BindJSON(&newAlbum); err != nil {
-		return
+	// 待ち受けるアドレスは環境変数 ADDR で変えられる。
+	// ローカルでは localhost だけで待ち受けるが、Docker のコンテナ内では外から届くように ":8080"（全インターフェース）にする。
+	addr := os.Getenv("ADDR")
+	if addr == "" {
+		addr = "localhost:8080"
 	}
 
-	albums = append(albums, newAlbum)
-	c.IndentedJSON(http.StatusCreated, newAlbum)
-}
-
-func getAlbumByID(c *gin.Context) {
-	id := c.Param("id")
-
-	for _, a := range albums {
-		if a.ID == id {
-			c.IndentedJSON(http.StatusOK, a)
-			return
-		}
+	log.Printf("listening on %s", addr)
+	if err := router.Run(addr); err != nil {
+		log.Fatal(err) // 起動に失敗したら（ポート使用中など）エラーを出して終了する
 	}
-	c.IndentedJSON(http.StatusNotFound, gin.H{"message": "album not found"})
 }

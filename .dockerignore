@@ -1,0 +1,7 @@
+# ビルドに不要なものをビルドコンテキストから外す
+.git
+docs
+*.md
+*_test.go
+Dockerfile
+compose.yaml
